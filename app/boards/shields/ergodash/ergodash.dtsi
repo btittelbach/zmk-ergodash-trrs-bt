@@ -12,6 +12,19 @@
         zmk,matrix-transform = &default_transform;
     };
 
+    /*
+     * Full-duplex wired split (see https://zmk.dev/docs/features/split-keyboards):
+     * the two halves talk to each other over the TRRS UART, Bluetooth is only
+     * used by the central (left) half to talk to the host.
+     *
+     * The UART pins are assigned per side (crossed TX/RX) in
+     * boards/ergodash_<side>/<board>.overlay
+     */
+    wired_split {
+        compatible = "zmk,wired-split";
+        device = <&pro_micro_serial>;
+    };
+
     default_transform: keymap_transform_0 {
         compatible = "zmk,matrix-transform";
         columns = <14>;

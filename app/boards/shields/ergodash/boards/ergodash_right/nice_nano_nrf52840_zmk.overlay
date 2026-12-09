@@ -1,0 +1,41 @@
+/*
+ * Ergodash right (peripheral): wired split UART over the TRRS data lines.
+ *
+ * Mirror of the left side: TX/RX are swapped so that each half's TX lands on
+ * the other half's RX over the same TRRS conductor.
+ *   pro_micro D2 -> P0.15 (TX here)
+ *   pro_micro D3 -> P0.17 (RX here)
+ */
+
+&pinctrl {
+    uart0_split_default: uart0_split_default {
+        group1 {
+            psels = <NRF_PSEL(UART_RX, 0, 17)>;
+            bias-pull-up;
+        };
+        group2 {
+            psels = <NRF_PSEL(UART_TX, 0, 15)>;
+        };
+    };
+
+    uart0_split_sleep: uart0_split_sleep {
+        group1 {
+            psels = <NRF_PSEL(UART_RX, 0, 17)>,
+                <NRF_PSEL(UART_TX, 0, 15)>;
+            low-power-enable;
+        };
+    };
+};
+
+/* P0.15 is also the on-board blue LED, keep it out of the way of the UART */
+&blue_led {
+    status = "disabled";
+};
+
+&pro_micro_serial {
+    status = "okay";
+    current-speed = <115200>;
+    pinctrl-0 = <&uart0_split_default>;
+    pinctrl-1 = <&uart0_split_sleep>;
+    pinctrl-names = "default", "sleep";
+};
