@@ -384,6 +384,57 @@ int zmk_rgb_underglow_set_hsb(struct zmk_led_hsb color) {
     return 0;
 }
 
+int zmk_rgb_underglow_get_snapshot(struct zmk_rgb_underglow_snapshot *snapshot) {
+    if (!led_strip)
+        return -ENODEV;
+
+    *snapshot = (struct zmk_rgb_underglow_snapshot){
+        .color = state.color,
+        .animation_speed = state.animation_speed,
+        .current_effect = state.current_effect,
+        .on = state.on,
+    };
+
+    return 0;
+}
+
+int zmk_rgb_underglow_apply_snapshot(const struct zmk_rgb_underglow_snapshot *snapshot) {
+    if (!led_strip)
+        return -ENODEV;
+
+    if (snapshot->color.h > HUE_MAX || snapshot->color.s > SAT_MAX ||
+        snapshot->color.b > BRT_MAX || snapshot->current_effect >= UNDERGLOW_EFFECT_NUMBER ||
+        snapshot->animation_speed < 1 || snapshot->animation_speed > 5) {
+        return -EINVAL;
+    }
+
+    bool changed = false;
+
+    if (state.color.h != snapshot->color.h || state.color.s != snapshot->color.s ||
+        state.color.b != snapshot->color.b) {
+        state.color = snapshot->color;
+        changed = true;
+    }
+
+    if (state.animation_speed != snapshot->animation_speed) {
+        state.animation_speed = snapshot->animation_speed;
+        changed = true;
+    }
+
+    if (state.current_effect != snapshot->current_effect) {
+        state.current_effect = snapshot->current_effect;
+        state.animation_step = 0;
+        changed = true;
+    }
+
+    if (state.on != snapshot->on) {
+        // These also take care of saving the state
+        return snapshot->on ? zmk_rgb_underglow_on() : zmk_rgb_underglow_off();
+    }
+
+    return changed ? zmk_rgb_underglow_save_state() : 0;
+}
+
 struct zmk_led_hsb zmk_rgb_underglow_calc_hue(int direction) {
     struct zmk_led_hsb color = state.color;
 

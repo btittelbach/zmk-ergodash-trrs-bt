@@ -11,6 +11,7 @@
 #include <zmk/split/central.h>
 #include <zmk/hid_indicators_types.h>
 #include <zmk/pointing/input_split.h>
+#include <zmk/split/lighting_sync.h>
 
 #include <zephyr/logging/log.h>
 
@@ -72,6 +73,12 @@ int zmk_split_transport_central_peripheral_event_handler(
 
         return raise_zmk_sensor_event(sensor_ev);
     }
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_LIGHTING_AUTO_USB)
+    case ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_USB_POWER_EVENT: {
+        zmk_split_lighting_sync_peripheral_usb_power(source, ev.data.usb_power_event.powered != 0);
+        return 0;
+    }
+#endif
     default:
         LOG_WRN("GOT AN UNKNOWN EVENT TYPE %d", ev.type);
         return -ENOTSUP;
@@ -109,6 +116,23 @@ int zmk_split_central_invoke_behavior(uint8_t source, struct zmk_behavior_bindin
 
     return active_transport->api->send_command(source, command);
 };
+
+int zmk_split_central_get_available_source_ids(uint8_t *sources) {
+    if (!active_transport || !active_transport->api ||
+        !active_transport->api->get_available_source_ids) {
+        return -ENODEV;
+    }
+
+    return active_transport->api->get_available_source_ids(sources);
+}
+
+int zmk_split_central_send_command(uint8_t source, struct zmk_split_transport_central_command cmd) {
+    if (!active_transport || !active_transport->api || !active_transport->api->send_command) {
+        return -ENODEV;
+    }
+
+    return active_transport->api->send_command(source, cmd);
+}
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
 

@@ -30,6 +30,7 @@ enum zmk_split_transport_peripheral_event_type {
     ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT,
     ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT,
     ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
+    ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_USB_POWER_EVENT,
 };
 
 struct zmk_split_transport_peripheral_event {
@@ -58,6 +59,10 @@ struct zmk_split_transport_peripheral_event {
         struct {
             uint8_t level;
         } battery_event;
+
+        struct {
+            uint8_t powered;
+        } usb_power_event;
     } data;
 } __packed;
 
@@ -66,7 +71,18 @@ enum zmk_split_transport_central_command_type {
     ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR,
     ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT,
     ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS,
+    ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_LIGHTING_STATE,
 } __packed;
+
+/* Flags for the SET_LIGHTING_STATE central command */
+#define ZMK_SPLIT_LIGHTING_FLAG_BL_VALID BIT(0)
+#define ZMK_SPLIT_LIGHTING_FLAG_BL_ON BIT(1)
+#define ZMK_SPLIT_LIGHTING_FLAG_RGB_VALID BIT(2)
+#define ZMK_SPLIT_LIGHTING_FLAG_RGB_ON BIT(3)
+/* The central currently believes the addressed peripheral has USB power (informational) */
+#define ZMK_SPLIT_LIGHTING_FLAG_PERIPHERAL_USB_POWERED BIT(4)
+/* Some half of the keyboard has USB power */
+#define ZMK_SPLIT_LIGHTING_FLAG_ANY_USB_POWERED BIT(5)
 
 struct zmk_split_transport_central_command {
     enum zmk_split_transport_central_command_type type;
@@ -87,5 +103,15 @@ struct zmk_split_transport_central_command {
         struct {
             zmk_hid_indicators_t indicators;
         } set_hid_indicators;
+
+        struct {
+            uint8_t flags;
+            uint8_t bl_brightness;
+            uint16_t rgb_hue;
+            uint8_t rgb_sat;
+            uint8_t rgb_brt;
+            uint8_t rgb_effect;
+            uint8_t rgb_speed;
+        } set_lighting_state;
     } data;
 } __packed;

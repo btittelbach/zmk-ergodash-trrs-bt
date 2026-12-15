@@ -26,11 +26,21 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zmk/usb.h>
 #endif
 
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_LIGHTING_AUTO_USB)
+#include <zmk/split/lighting_sync.h>
+#endif
+
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
 #include <zephyr/input/input.h>
 #endif
 
 bool is_usb_power_present(void) {
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_LIGHTING_AUTO_USB)
+    // Powered through the split cable by another, USB powered, half
+    if (zmk_split_lighting_sync_other_half_usb_powered()) {
+        return true;
+    }
+#endif
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
     return zmk_usb_is_powered();
 #else

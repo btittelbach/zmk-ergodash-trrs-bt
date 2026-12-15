@@ -1,0 +1,3 @@
+- if zmk forwards one-shot commands to change backlight / underglow, then it should have enabled on both halves, when the state changed by pressing config keys. It did not. Only one half changed.
+- sending every second is too much, but good for testing right now
+- [x] regarding new no-sleep on trrs cable: how does firmware differentiate between 1. powered by USB 2. powered via TRRS cable AND usb connected on other half 3. powered by local battery 4. powered via TRRS cable and battery on other half?

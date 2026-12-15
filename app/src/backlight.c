@@ -137,6 +137,19 @@ int zmk_backlight_set_brt(uint8_t brightness) {
 
 uint8_t zmk_backlight_get_brt(void) { return state.on ? state.brightness : 0; }
 
+uint8_t zmk_backlight_get_stored_brt(void) { return state.brightness; }
+
+int zmk_backlight_apply_state(bool on, uint8_t brightness) {
+    brightness = MIN(brightness, BRT_MAX);
+    if (state.on == on && state.brightness == brightness) {
+        return 0;
+    }
+
+    state.on = on;
+    state.brightness = brightness;
+    return zmk_backlight_update_and_save();
+}
+
 uint8_t zmk_backlight_calc_brt(int direction) {
     int brt = state.brightness + (direction * CONFIG_ZMK_BACKLIGHT_BRT_STEP);
     return CLAMP(brt, 0, BRT_MAX);

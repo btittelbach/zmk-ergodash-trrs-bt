@@ -30,6 +30,38 @@ config ZMK_SPLIT_PERIPHERAL_HID_INDICATORS
     help
       Enable propagating the HID (LED) Indicator state to the split peripheral(s).
 
+config ZMK_SPLIT_LIGHTING_SYNC
+    bool "Sync backlight/underglow state to wired split peripherals"
+    default y
+    depends on ZMK_SPLIT_WIRED && (ZMK_BACKLIGHT || ZMK_RGB_UNDERGLOW)
+    help
+      Lighting behaviors are only forwarded to the peripheral(s) as one-shot
+      commands, so a peripheral that missed one (asleep, unplugged, rebooted,
+      state not yet saved) stays out of sync. With this enabled the central
+      periodically sends its complete backlight/underglow state to the
+      peripheral(s) over the wired split transport, which then adopt it.
+
+if ZMK_SPLIT_LIGHTING_SYNC
+
+config ZMK_SPLIT_LIGHTING_SYNC_INTERVAL
+    int "Milliseconds between lighting state syncs"
+    default 1000
+    range 100 60000
+
+config ZMK_SPLIT_LIGHTING_AUTO_USB
+    bool "Turn backlight/underglow on with USB power and off on battery"
+    depends on !ZMK_BACKLIGHT_AUTO_OFF_USB && !ZMK_RGB_UNDERGLOW_AUTO_OFF_USB
+    help
+      Turn backlight and underglow on while the halves are connected by the
+      split cable and at least one of them has USB (VBUS) power, and off
+      otherwise (running from battery, or split cable unplugged). The
+      peripherals answer each lighting sync with their USB power state, which
+      also tells the central that the cable is plugged in; the central then
+      decides for the whole keyboard. The lighting can still be toggled
+      manually, until the next change of that condition.
+
+endif # ZMK_SPLIT_LIGHTING_SYNC
+
 endif # ZMK_SPLIT
 
 rsource "bluetooth/Kconfig"

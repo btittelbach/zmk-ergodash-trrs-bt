@@ -8,6 +8,7 @@
 
 #include <zephyr/bluetooth/addr.h>
 #include <zmk/behavior.h>
+#include <zmk/split/transport/types.h>
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE)
 
@@ -34,6 +35,16 @@
 
 int zmk_split_central_invoke_behavior(uint8_t source, struct zmk_behavior_binding *binding,
                                       struct zmk_behavior_binding_event event, bool state);
+
+/**
+ * Get the source IDs of the peripherals available on the active transport.
+ * `sources` needs room for ZMK_SPLIT_CENTRAL_PERIPHERAL_COUNT entries.
+ * Returns the number of IDs, or a negative error.
+ */
+int zmk_split_central_get_available_source_ids(uint8_t *sources);
+
+/** Send a raw command to one peripheral using the active transport. */
+int zmk_split_central_send_command(uint8_t source, struct zmk_split_transport_central_command cmd);
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
 

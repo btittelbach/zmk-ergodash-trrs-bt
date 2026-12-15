@@ -27,3 +27,14 @@ int zmk_rgb_underglow_change_sat(int direction);
 int zmk_rgb_underglow_change_brt(int direction);
 int zmk_rgb_underglow_change_spd(int direction);
 int zmk_rgb_underglow_set_hsb(struct zmk_led_hsb color);
+
+struct zmk_rgb_underglow_snapshot {
+    struct zmk_led_hsb color;
+    uint8_t animation_speed;
+    uint8_t current_effect;
+    bool on;
+};
+
+int zmk_rgb_underglow_get_snapshot(struct zmk_rgb_underglow_snapshot *snapshot);
+/* Apply a complete state, does nothing if it already matches */
+int zmk_rgb_underglow_apply_snapshot(const struct zmk_rgb_underglow_snapshot *snapshot);

@@ -8,6 +8,7 @@
 
 #include <zmk/stdlib.h>
 #include <zmk/split/transport/peripheral.h>
+#include <zmk/split/lighting_sync.h>
 
 #include <drivers/behavior.h>
 #include <zmk/behavior.h>
@@ -64,6 +65,11 @@ int zmk_split_transport_peripheral_command_handler(
     case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS: {
         return raise_zmk_hid_indicators_changed((struct zmk_hid_indicators_changed){
             .indicators = cmd.data.set_hid_indicators.indicators});
+    }
+#endif
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_LIGHTING_SYNC)
+    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_LIGHTING_STATE: {
+        return zmk_split_lighting_sync_apply(&cmd);
     }
 #endif
     default:
